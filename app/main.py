@@ -1,15 +1,20 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
 from . import models
 from .database import engine
 from .routers import auth, articles, users, security
 
 from app.core.config import settings
 
-# Create database tables
-models.Base.metadata.create_all(bind=engine)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Create database tables
+    async with engine.begin() as conn:
+        await conn.run_sync(models.Base.metadata.create_all)
+    yield
 
-app = FastAPI(title="Quota Blog Backend")
+app = FastAPI(title="Quota Blog Backend", lifespan=lifespan)
 
 # CORS (Adjust origins in production)
 origins = settings.CORS_ORIGINS

@@ -1,0 +1,19 @@
+[project]
+name = "quota-blog-backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.128.0",
+    "sqlalchemy>=2.0.0",
+    "passlib[bcrypt]>=1.7.4",
+    "python-jose[cryptography]>=3.3.0",
+    "python-multipart>=0.0.9",
+    "bcrypt==3.2.2",
+    "google-auth>=2.0.0",
+    "requests>=2.0.0",
+    "python-dotenv>=1.2.1",
+    "user-agents>=2.2.0",
+    "pydantic-settings>=2.0.0",
+]

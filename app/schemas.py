@@ -1,0 +1,109 @@
+from pydantic import BaseModel, EmailStr
+from typing import Optional, List, Any
+from datetime import datetime
+
+class UserBase(BaseModel):
+    email: EmailStr
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+
+class UserCreate(UserBase):
+    password: str
+
+class UserUpdate(BaseModel):
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    bio: Optional[str] = None
+    image: Optional[str] = None
+    location: Optional[str] = None
+    website: Optional[str] = None
+
+class PasswordChange(BaseModel):
+    current_password: Optional[str] = None
+    new_password: str
+
+class UserDeleteRequest(BaseModel):
+    password: Optional[str] = None
+
+class UserResponse(UserBase):
+    id: int
+    bio: Optional[str] = None
+    image: Optional[str] = None
+    has_password: bool = False
+    # ... any other fields
+    class Config:
+        from_attributes = True
+
+class ArticleCreate(BaseModel):
+    title: str
+    description: str
+    content: Any # Accept string or JSON object (TipTap)
+    category: str # Pass category name
+    featured: bool = False
+
+class ArticleUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    content: Optional[Any] = None
+    category: Optional[str] = None
+    featured: Optional[bool] = None
+
+class ArticleResponseMin(BaseModel):
+    slug: str
+    title: str
+    description: str
+    category: str # Now returning the string directly
+    featured: bool
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+class AuthorResponse(BaseModel):
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    image: Optional[str] = None
+    class Config:
+        from_attributes = True
+
+class ArticlePreview(ArticleResponseMin):
+    author: AuthorResponse
+    class Config:
+        from_attributes = True
+
+class ArticleResponse(ArticlePreview):
+    content: str
+    class Config:
+        from_attributes = True
+
+class Token(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str
+
+class RefreshTokenReq(BaseModel):
+    refresh_token: str
+
+class SocialLoginRequest(BaseModel):
+    code: str # Google ID Code
+
+class LoginResponse(Token):
+    user: UserResponse
+
+class TokenData(BaseModel):
+    email: Optional[str] = None
+
+class SessionResponse(BaseModel):
+    id: int
+    ip: Optional[str] = None
+    device: Optional[str] = None
+    browser: Optional[str] = None
+    last_active: datetime
+    is_current: bool = False
+    class Config:
+        from_attributes = True
+
+class SocialAccountResponse(BaseModel):
+    id: int
+    provider: str
+    class Config:
+        from_attributes = True

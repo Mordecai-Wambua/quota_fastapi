@@ -16,4 +16,5 @@ dependencies = [
     "python-dotenv>=1.2.1",
     "user-agents>=2.2.0",
     "pydantic-settings>=2.0.0",
+    "psycopg2-binary>=2.9.0",
 ]

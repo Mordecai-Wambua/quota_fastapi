@@ -34,6 +34,7 @@ class UserResponse(UserBase):
     class Config:
         from_attributes = True
 
+
 class ArticleCreate(BaseModel):
     title: str
     description: str
@@ -52,9 +53,10 @@ class ArticleResponseMin(BaseModel):
     slug: str
     title: str
     description: str
-    category: str # Now returning the string directly
+    category: str
     featured: bool
     created_at: datetime
+    is_saved: bool = False
     class Config:
         from_attributes = True
 
@@ -74,6 +76,12 @@ class ArticleResponse(ArticlePreview):
     content: str
     class Config:
         from_attributes = True
+
+class ArticlePagination(BaseModel):
+    count: int
+    next: Optional[str] = None
+    previous: Optional[str] = None
+    results: List[ArticlePreview]
 
 class Token(BaseModel):
     access_token: str

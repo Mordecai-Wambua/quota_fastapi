@@ -43,9 +43,9 @@ class User(Base):
         return self.hashed_password is not None
 
     # Relations
-    articles = relationship("Article", back_populates="author", cascade="all, delete-orphan")
-    sessions = relationship("Session", back_populates="user", cascade="all, delete-orphan")
-    accounts = relationship("SocialAccount", back_populates="user", cascade="all, delete-orphan")
+    articles = relationship("Article", back_populates="author", cascade="all, delete-orphan", passive_deletes=True)
+    sessions = relationship("Session", back_populates="user", cascade="all, delete-orphan", passive_deletes=True)
+    accounts = relationship("SocialAccount", back_populates="user", cascade="all, delete-orphan", passive_deletes=True)
     
     # Many-to-Many
     saved_reading_list = relationship("Article", secondary=saved_articles, back_populates="saved_by_users")

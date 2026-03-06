@@ -35,6 +35,51 @@ class UserResponse(UserBase):
         from_attributes = True
 
 
+class Token(BaseModel):
+    """Used for the /refresh/ endpoint response"""
+    message: str
+
+
+class SocialLoginRequest(BaseModel):
+    """Used for the /google/ endpoint request body"""
+    code: str
+
+
+class UserOut(BaseModel):
+    """Stripped-down user model for the login response"""
+    id: int
+    email: EmailStr
+
+    class Config:
+        from_attributes = True
+
+
+class LoginResponse(BaseModel):
+    """The new response model for /login/ and /google/"""
+    message: str
+
+
+class TokenData(BaseModel):
+    email: Optional[str] = None
+
+class SessionResponse(BaseModel):
+    id: int
+    ip: Optional[str] = None
+    device: Optional[str] = None
+    browser: Optional[str] = None
+    last_active: datetime
+    is_current: bool = False
+    class Config:
+        from_attributes = True
+
+class SocialAccountResponse(BaseModel):
+    id: int
+    provider: str
+    class Config:
+        from_attributes = True
+
+
+
 class ArticleCreate(BaseModel):
     title: str
     description: str
@@ -57,6 +102,15 @@ class ArticleResponseMin(BaseModel):
     featured: bool
     created_at: datetime
     is_saved: bool = False
+    class Config:
+        from_attributes = True
+
+class LoggedInArticleResponse(BaseModel):
+    slug: str
+    title: str
+    description: str
+    category: str
+    created_at: datetime
     class Config:
         from_attributes = True
 
@@ -83,35 +137,3 @@ class ArticlePagination(BaseModel):
     previous: Optional[str] = None
     results: List[ArticlePreview]
 
-class Token(BaseModel):
-    access_token: str
-    refresh_token: str
-    token_type: str
-
-class RefreshTokenReq(BaseModel):
-    refresh_token: str
-
-class SocialLoginRequest(BaseModel):
-    code: str # Google ID Code
-
-class LoginResponse(Token):
-    user: UserResponse
-
-class TokenData(BaseModel):
-    email: Optional[str] = None
-
-class SessionResponse(BaseModel):
-    id: int
-    ip: Optional[str] = None
-    device: Optional[str] = None
-    browser: Optional[str] = None
-    last_active: datetime
-    is_current: bool = False
-    class Config:
-        from_attributes = True
-
-class SocialAccountResponse(BaseModel):
-    id: int
-    provider: str
-    class Config:
-        from_attributes = True

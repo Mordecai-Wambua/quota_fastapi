@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     GOOGLE_CLIENT_SECRET: str
     GOOGLE_REDIRECT_URI: str
     CORS_ORIGINS: List[str]
+    ENV: str
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",

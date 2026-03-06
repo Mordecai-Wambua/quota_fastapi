@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.future import select
-from sqlalchemy.orm import selectinload
 from typing import List
-from .. import schemas, crud, deps, models
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+from .. import schemas, deps, models
 
 # Router for /api/users
 router = APIRouter(
@@ -11,7 +11,7 @@ router = APIRouter(
     tags=["users"],
 )
 
-@router.get("/{user_id}/articles/", response_model=List[schemas.ArticleResponse])
+@router.get("/{user_id}/articles/", response_model=List[schemas.ArticleResponseMin])
 async def read_user_articles(user_id: int, db: AsyncSession = Depends(deps.get_db)):
     result = await db.execute(select(models.Article).options(selectinload(models.Article.author)).filter(models.Article.author_id == user_id))
     return result.scalars().all()
@@ -22,18 +22,7 @@ me_router = APIRouter(
     tags=["me"],
 )
 
-# @me_router.get("/saved/", response_model=List[schemas.ArticleResponse])
-# async def read_my_saved_articles(current_user = Depends(deps.get_current_user), db: AsyncSession = Depends(deps.get_db)):
-#     # Explicit query for saved articles
-#     stmt = select(models.Article).options(selectinload(models.Article.author)).join(models.saved_articles).filter(models.saved_articles.c.user_id == current_user.id)
-#     result = await db.execute(stmt)
-#     return result.scalars().all()
-
-from sqlalchemy import select
-from sqlalchemy.orm import selectinload
-
-
-@me_router.get("/saved/", response_model=List[schemas.ArticleResponse])
+@me_router.get("/saved/", response_model=List[schemas.LoggedInArticleResponse])
 async def read_my_saved_articles(current_user=Depends(deps.get_current_user), db: AsyncSession = Depends(deps.get_db)):
     stmt = (
         select(models.Article)
@@ -47,14 +36,7 @@ async def read_my_saved_articles(current_user=Depends(deps.get_current_user), db
     result = await db.execute(stmt)
     return result.scalars().all()
 
-# @me_router.get("/articles/", response_model=List[schemas.ArticleResponseMin])
-# async def read_my_articles(current_user = Depends(deps.get_current_user), db: AsyncSession = Depends(deps.get_db)):
-#     # Explicit query for own articles
-#     result = await db.execute(select(models.Article).filter(models.Article.author_id == current_user.id)).order_by(models.Article.created_at.desc())
-#     return result.scalars().all()
-#
-
-@me_router.get("/articles/", response_model=List[schemas.ArticleResponseMin])
+@me_router.get("/articles/", response_model=List[schemas.LoggedInArticleResponse])
 async def read_my_articles(current_user=Depends(deps.get_current_user), db: AsyncSession = Depends(deps.get_db)):
     # Explicit query for own articles
     stmt = select(models.Article).filter(models.Article.author_id == current_user.id).order_by(

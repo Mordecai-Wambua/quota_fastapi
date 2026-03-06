@@ -57,13 +57,14 @@ async def finalize_login_response(
 
     # 5. Set HttpOnly Cookies
     is_production = auth.ENV == "production"
+    cookie_samesite = "none" if is_production else "lax"
 
     response.set_cookie(
         key="access_token",
         value=access_token,
         httponly=True,
         secure=is_production,
-        samesite="lax",
+        samesite=cookie_samesite,
         max_age=auth.ACCESS_TOKEN_EXPIRE_MINUTES * 60
     )
     response.set_cookie(
@@ -71,7 +72,7 @@ async def finalize_login_response(
         value=refresh_token,
         httponly=True,
         secure=is_production,
-        samesite="lax",
+        samesite=cookie_samesite,
         max_age=auth.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
     )
 
@@ -231,9 +232,22 @@ async def logout(
             await db.delete(session)
             await db.commit()
 
+    is_production = auth.ENV == "production"
+    cookie_samesite = "none" if is_production else "lax"
+
     # Instruct browser to delete cookies
-    response.delete_cookie("access_token", samesite="lax", httponly=True)
-    response.delete_cookie("refresh_token", samesite="lax", httponly=True)
+    response.delete_cookie(
+        "access_token",
+        samesite=cookie_samesite,
+        secure=is_production,
+        httponly=True
+    )
+    response.delete_cookie(
+        "refresh_token",
+        samesite=cookie_samesite,
+        secure=is_production,
+        httponly=True
+    )
 
     return {"message": "Logged out successfully"}
 
@@ -279,12 +293,14 @@ async def process_token_refresh(
 
     # Set the newly generated access token in the cookies
     is_production = auth.ENV == "production"
+    cookie_samesite = "none" if is_production else "lax"
+
     response.set_cookie(
         key="access_token",
         value=access_token,
         httponly=True,
         secure=is_production,
-        samesite="lax",
+        samesite=cookie_samesite,  # <-- Updated
         max_age=auth.ACCESS_TOKEN_EXPIRE_MINUTES * 60
     )
 

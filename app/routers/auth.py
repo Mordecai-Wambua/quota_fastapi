@@ -92,10 +92,10 @@ async def login_for_access_token(
     user = await crud.get_user_by_email(db, email=form_data.username)
     # verify_password is CPU bound (bcrypt), run in threadpool
     if not user or not await run_in_threadpool(auth.verify_password, form_data.password, user.hashed_password):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,       
-            detail="Incorrect email or password",
-        )
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Incorrect email or password",
+            )
 
     # 2. Issue tokens and set cookies via helper
     return await finalize_login_response(user, request, response, db)

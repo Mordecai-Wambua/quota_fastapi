@@ -52,31 +52,69 @@ def create_tokens(data: dict):
 def exchange_google_code(code: str):
     import requests as req
     token_url = "https://oauth2.googleapis.com/token"
+
     payload = {
         "code": code,
         "client_id": GOOGLE_CLIENT_ID,
         "client_secret": GOOGLE_CLIENT_SECRET,
-        "redirect_uri": GOOGLE_REDIRECT_URI,
+        "redirect_uri": "postmessage",
         "grant_type": "authorization_code"
     }
-    
+
     try:
         response = req.post(token_url, data=payload)
+
         if response.status_code != 200:
-            # THIS LINE IS KEY: It will print the actual reason from Google
-            print(f"GOOGLE REJECTION: {response.text}") 
+            print(f"GOOGLE REJECTION: {response.text}")
             return None
 
-        # response.raise_for_status()
         tokens = response.json()
-        
-        # Now we have id_token, verify it
+
         id_token_str = tokens.get("id_token")
         if not id_token_str:
+            print("GOOGLE REJECTION: No id_token in response")
             return None
-            
-        id_info = id_token.verify_oauth2_token(id_token_str, requests.Request(), GOOGLE_CLIENT_ID)
+
+        # Verify the signature and audience of the JWT
+        id_info = id_token.verify_oauth2_token(
+            id_token_str,
+            requests.Request(),
+            GOOGLE_CLIENT_ID
+        )
+
         return id_info
+
     except Exception as e:
         print(f"Error exchanging Google code: {e}")
         return None
+# def exchange_google_code(code: str):
+#     import requests as req
+#     token_url = "https://oauth2.googleapis.com/token"
+#     payload = {
+#         "code": code,
+#         "client_id": GOOGLE_CLIENT_ID,
+#         "client_secret": GOOGLE_CLIENT_SECRET,
+#         "redirect_uri": GOOGLE_REDIRECT_URI,
+#         "grant_type": "authorization_code"
+#     }
+#
+#     try:
+#         response = req.post(token_url, data=payload)
+#         if response.status_code != 200:
+#             # THIS LINE IS KEY: It will print the actual reason from Google
+#             print(f"GOOGLE REJECTION: {response.text}")
+#             return None
+#
+#         # response.raise_for_status()
+#         tokens = response.json()
+#
+#         # Now we have id_token, verify it
+#         id_token_str = tokens.get("id_token")
+#         if not id_token_str:
+#             return None
+#
+#         id_info = id_token.verify_oauth2_token(id_token_str, requests.Request(), GOOGLE_CLIENT_ID)
+#         return id_info
+#     except Exception as e:
+#         print(f"Error exchanging Google code: {e}")
+#         return None

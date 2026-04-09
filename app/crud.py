@@ -98,44 +98,6 @@ async def get_articles(db: AsyncSession, category: str = None, skip: int = 0, li
 
     return articles, total_count
 
-# async def get_articles(db: AsyncSession, category: str = None, skip: int = 0, limit: int = 100, user_id: int = None):
-#     # If a user is logged in, attach the is_saved subquery
-#     if user_id:
-#         is_saved_subq = select(models.saved_articles.c.article_id).where(
-#             and_(
-#                 models.saved_articles.c.user_id == user_id,
-#                 models.saved_articles.c.article_id == models.Article.id
-#             )
-#         ).exists()
-#
-#         query = select(models.Article, is_saved_subq.label("is_saved")).options(
-#             selectinload(models.Article.author)).order_by(models.Article.created_at.desc())
-#
-#         if category:
-#             query = query.filter(models.Article.category == category)
-#
-#         result = await db.execute(query.offset(skip).limit(limit))
-#
-#         articles = []
-#         for article, is_saved in result.all():
-#             article.is_saved = is_saved
-#             articles.append(article)
-#         return articles
-#
-#     # If guest, fetch normally and default is_saved to False
-#     else:
-#         query = select(models.Article).options(selectinload(models.Article.author)).order_by(
-#             models.Article.created_at.desc())
-#
-#         if category:
-#             query = query.filter(models.Article.category == category)
-#
-#         result = await db.execute(query.offset(skip).limit(limit))
-#         articles = result.scalars().all()
-#         for article in articles:
-#             article.is_saved = False
-#         return articles
-
 
 async def get_article_by_slug(db: AsyncSession, slug: str):
     result = await db.execute(
